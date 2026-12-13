@@ -148,26 +148,16 @@ struct bag **readData(int numBags, char *bagNames, char *fileName) {
 }
 
 int getBagIndex(char *search, char *bagsList) {
-    char text[strlen(search)], bagNames[strlen(bagsList)];
-
-    strcpy(text, search);
-    strcpy(bagNames, bagsList);
-
     int index = 0, prev = 0;
+    int searchLen = strlen(search);
     bool found = false;
 
-    for (int i = 0; i < strlen(bagNames); i++) {
-        if (bagNames[i] == ',') {
-            int strIndex = 0;
-            char *temp;
-            temp = (char *)calloc(i - prev, sizeof(char));
+    for (int i = 0; i < strlen(bagsList); i++) {
+        if (bagsList[i] == ',') {
+            int bagNameLength = i - prev;
 
-            for (int j = prev; j < i; j++) {
-                temp[strIndex] = bagNames[j];
-                strIndex++;
-            }
-
-            if (strncmp(search, temp, i - prev) == 0) {
+            if (searchLen == bagNameLength &&
+                strncmp(search, bagsList + prev, bagNameLength) == 0) {
                 found = true;
                 break;
             }
@@ -177,11 +167,7 @@ int getBagIndex(char *search, char *bagsList) {
         }
     }
 
-    if (!found) {
-        index = -1;
-    }
-
-    return index;
+    return found ? index : -1;
 }
 
 char* getBagNames(char *fileName) {
@@ -312,10 +298,10 @@ int main (int argc, char *argv[]) {
 
 	struct bag** bags = readData(numLines, bagNames, inputPath);
 
-    clock_t t; 
-    t = clock(); 
+    clock_t t;
+    t = clock();
     int p1 = part1(bags, bagNames, numLines);
-    t = clock() - t; 
+    t = clock() - t;
     double t_p1 = ((double)t) / CLOCKS_PER_SEC;
     printf("\nPart 1:\nNumber of bags that can eventually contain a shiny gold bag: %d\nRan in %f seconds\n", p1, t_p1);
 
